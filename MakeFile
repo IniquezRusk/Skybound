@@ -1,38 +1,43 @@
-# Compiler and flags
+# Compiler
 CXX = g++
-CXXFLAGS = -Wall -std=c++17 -MMD -MP
 
-# Paths
-INCLUDE_DIR = x86_64-w64-mingw32/include
-LIB_DIR     = x86_64-w64-mingw32/lib
+# Flags
+CXXFLAGS = -Wall -std=c++17
 
-# Sources, objects, and output
-SRC = main.cpp player.cpp enemy.cpp bullet.cpp stats.cpp
-OBJ = $(SRC:.cpp=.o)
-DEP = $(OBJ:.o=.d)
+# Directories
+SRC_DIR = src
+INC_DIR = include
+
+# Output
 OUT = Skybound.exe
 
-# Libraries
+# Source files
+SRC = \
+$(SRC_DIR)/main.cpp \
+$(SRC_DIR)/player.cpp \
+$(SRC_DIR)/asteroid.cpp \
+$(SRC_DIR)/asteroid_manager.cpp \
+$(SRC_DIR)/bullet.cpp \
+$(SRC_DIR)/enemy.cpp \
+$(SRC_DIR)/enemy_manager.cpp \
+$(SRC_DIR)/explosion.cpp \
+$(SRC_DIR)/screeneffects.cpp \
+$(SRC_DIR)/stats.cpp \
+$(SRC_DIR)/utils.cpp
+
+# SDL
+INCLUDE_DIR = x86_64-w64-mingw32/include
+LIB_DIR = x86_64-w64-mingw32/lib
+
 LIBS = -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf
 
-# Default target
-all: $(OUT)
+all:
+	$(CXX) $(SRC) \
+	-I$(INC_DIR) \
+	-I$(INCLUDE_DIR) \
+	-L$(LIB_DIR) \
+	$(LIBS) \
+	-o $(OUT)
 
-# Build Skybound
-$(OUT): $(OBJ)
-	$(CXX) $(OBJ) -I$(INCLUDE_DIR) -L$(LIB_DIR) $(LIBS) -o $(OUT)
-
-# Compile .cpp → .o and generate .d dependency files
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -I$(INCLUDE_DIR) -c $< -o $@
-
-# Include generated dependency files (handles header changes)
--include $(DEP)
-
-# Optional: build level1
-level1: level1.cpp
-	$(CXX) level1.cpp -I$(INCLUDE_DIR) -L$(LIB_DIR) $(LIBS) -o level1.exe
-
-# Clean
 clean:
-	del $(OUT) $(OBJ) $(DEP) level1.exe
+	del /Q $(OUT)
