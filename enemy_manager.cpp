@@ -23,12 +23,11 @@ EnemyManager::EnemyManager(
 
 void EnemyManager::spawnWave(int wave)
 {
-    // Enemies spawn every 3rd wave
+    // Spawn enemies every 3rd wave
     if (wave % 3 != 0)
         return;
 
-    // Picks a random formation
-    int formation = rand() % 4;
+    int formation = rand() % 8;
 
     switch (formation)
     {
@@ -46,6 +45,22 @@ void EnemyManager::spawnWave(int wave)
 
         case 3:
             spawnHeavyFormation(wave);
+            break;
+
+        case 4:
+            spawnWallFormation();
+            break;
+
+        case 5:
+            spawnArrowFormation();
+            break;
+
+        case 6:
+            spawnCircleFormation();
+            break;
+
+        case 7:
+            spawnSwarmFormation();
             break;
     }
 }
@@ -82,14 +97,81 @@ void EnemyManager::spawnDiamondFormation()
 
 void EnemyManager::spawnHeavyFormation(int wave)
 {
-    spawnEnemy(SCREEN_WIDTH - 400, 100, EnemyType::SMALL);
-    spawnEnemy(SCREEN_WIDTH - 300, 150, EnemyType::SMALL);
-    spawnEnemy(SCREEN_WIDTH - 200, 100, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 500, 100, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 400, 150, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 300, 100, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 200, 150, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 100, 100, EnemyType::SMALL);
 
-    spawnEnemy(SCREEN_WIDTH - 350, 250, EnemyType::MEDIUM);
-    spawnEnemy(SCREEN_WIDTH - 150, 250, EnemyType::MEDIUM);
+    spawnEnemy(SCREEN_WIDTH - 425, 275, EnemyType::MEDIUM);
+    spawnEnemy(SCREEN_WIDTH - 225, 275, EnemyType::MEDIUM);
 
-    spawnEnemy(SCREEN_WIDTH - 250, 175, EnemyType::LARGE);
+    spawnEnemy(SCREEN_WIDTH - 325, 175, EnemyType::LARGE);
+
+    if (wave >= 12)
+    {
+        spawnEnemy(SCREEN_WIDTH - 600, 225, EnemyType::MEDIUM);
+        spawnEnemy(SCREEN_WIDTH - 50, 225, EnemyType::MEDIUM);
+    }
+}
+
+void EnemyManager::spawnWallFormation()
+{
+    for (int row = 0; row < 2; row++)
+    {
+        for (int col = 0; col < 5; col++)
+        {
+            spawnEnemy(
+                SCREEN_WIDTH - 600 + col * 100,
+                100 + row * 100,
+                EnemyType::SMALL
+            );
+        }
+    }
+}
+
+void EnemyManager::spawnArrowFormation()
+{
+    spawnEnemy(SCREEN_WIDTH - 500, 200, EnemyType::SMALL);
+
+    spawnEnemy(SCREEN_WIDTH - 400, 150, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 400, 250, EnemyType::SMALL);
+
+    spawnEnemy(SCREEN_WIDTH - 300, 100, EnemyType::MEDIUM);
+    spawnEnemy(SCREEN_WIDTH - 300, 300, EnemyType::MEDIUM);
+
+    spawnEnemy(SCREEN_WIDTH - 200, 200, EnemyType::LARGE);
+}
+
+void EnemyManager::spawnCircleFormation()
+{
+    spawnEnemy(SCREEN_WIDTH - 300, 100, EnemyType::SMALL);
+
+    spawnEnemy(SCREEN_WIDTH - 400, 150, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 200, 150, EnemyType::SMALL);
+
+    spawnEnemy(SCREEN_WIDTH - 450, 250, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 150, 250, EnemyType::SMALL);
+
+    spawnEnemy(SCREEN_WIDTH - 400, 350, EnemyType::SMALL);
+    spawnEnemy(SCREEN_WIDTH - 200, 350, EnemyType::SMALL);
+
+    spawnEnemy(SCREEN_WIDTH - 300, 400, EnemyType::MEDIUM);
+}
+
+void EnemyManager::spawnSwarmFormation()
+{
+    for (int row = 0; row < 3; row++)
+    {
+        for (int col = 0; col < 4; col++)
+        {
+            spawnEnemy(
+                SCREEN_WIDTH - 600 + col * 90,
+                100 + row * 90,
+                EnemyType::SMALL
+            );
+        }
+    }
 }
 
 void EnemyManager::spawnEnemy(float x, float y, EnemyType type)
@@ -167,11 +249,16 @@ bool EnemyManager::allEnemiesDefeated()
             return false;
         }
     }
+
     return true;
 }
 
-void EnemyManager::checkBulletCollisions(std::vector<Bullet>& bullets, 
-    stats& playerStats, ScreenEffects& effects, std::vector<Explosion>& explosions)
+void EnemyManager::checkBulletCollisions(
+    std::vector<Bullet>& bullets,
+    stats& playerStats,
+    ScreenEffects& effects,
+    std::vector<Explosion>& explosions
+)
 {
     for (size_t i = 0; i < bullets.size();)
     {
@@ -179,9 +266,11 @@ void EnemyManager::checkBulletCollisions(std::vector<Bullet>& bullets,
 
         for (auto& enemy : enemies)
         {
-            if (!enemy.isDead() && checkCollision(bullets[i].rect, enemy.rect))
+            if (!enemy.isDead() &&
+                checkCollision(bullets[i].rect, enemy.rect))
             {
                 bool justDied = enemy.takeHit(10);
+
                 if (justDied)
                 {
                     playerStats.setScore(
@@ -215,6 +304,7 @@ void EnemyManager::checkBulletCollisions(std::vector<Bullet>& bullets,
     }
 }
 
-void EnemyManager::reset() {
+void EnemyManager::reset()
+{
     enemies.clear();
 }
